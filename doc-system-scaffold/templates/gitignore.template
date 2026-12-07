@@ -1,0 +1,66 @@
+# ==============================================================================
+# {项目名} .gitignore
+# 原则：纳入代码框架、脚本、基本数据结构/Schema 与文档；
+#       默认规则只覆盖低误伤通用项，项目特有目录与扩展名按实际结构显式启用；
+#       已有仓库补齐规则时，保留原有显式放行项（!...）。
+# ==============================================================================
+
+# 1. 根目录构建与发布输出（限定根目录，避免误伤 src/build/ 等源码子目录）
+/dist/
+/build/
+/out/
+/bundled/
+/tmp/
+
+# 2. 本地运行态 SQLite 数据库及伴随文件（小型测试样本如需入库，用 !路径 显式放行）
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# 3. 依赖与工具缓存
+node_modules/
+.next/
+.next-dev/
+.nuxt/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+/target/
+.tmp/
+.cache/
+
+# 4. 敏感凭据与系统文件
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+
+# 5. 按项目启用的可选规则（确认不会误伤 tests/fixtures/、docs/ 等素材后再取消注释）
+# /references/books/
+# /data/raw/
+# /.translation/
+# /review-images/
+# /source-images/
+# *.tgz
+# *.tar.gz
+# *.zip
+# *.dmg
+# *.parquet
+# *.h5
+# *.hdf5
+# *.mat
+# *.log
