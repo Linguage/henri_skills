@@ -10,7 +10,8 @@ import tempfile
 from uuid import uuid4
 
 ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
-SECTIONS = {"specs", "jobs", "legacy", "reports", "work-notes", "theory"}
+STATES = ("running", "blocked", "review", "verified", "completed", "interrupted")
+ALIASES = {"doing": "running", "done": "completed"}
 
 
 def identifier(value):
@@ -26,9 +27,24 @@ def text(value, limit):
 
 
 def relative(value):
-    return "\\" not in value and "\x00" not in value and all(
+    return isinstance(value, str) and ":" not in value and "\\" not in value and "\x00" not in value and all(
         part not in {"", ".", ".."} for part in value.split("/")
     )
+
+
+def require_existing(root, value, *, folder=False):
+    if not (folder and value == ".") and not relative(value):
+        raise ValueError(f"无效的相对路径：{value}")
+    path = root
+    for part in value.split("/"):
+        if part.startswith(".") and part != ".":
+            raise ValueError(f"请使用非隐藏路径：{value}")
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"请使用真实目录或文件：{value}")
+    if not (path.is_dir() if folder else path.is_file()):
+        raise ValueError(f"找不到目录或文件：{value}")
+    return path
 
 
 def publish(path, value):
@@ -58,11 +74,22 @@ def read_index(path):
     index = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(index, dict) or index.get("schemaVersion") != 1:
         raise ValueError("管理目录索引版本无效。")
+    projects = index.get("projects")
+    if not isinstance(projects, list) or len(projects) > 300:
+        raise ValueError("项目列表无效。")
+    ids = set()
+    for project in projects:
+        if not isinstance(project, dict):
+            raise ValueError("项目登记项无效。")
+        key, location = project.get("id"), project.get("path")
+        if (not isinstance(key, str) or not ID.fullmatch(key) or key in ids or
+                (location != "." and not relative(location))):
+            raise ValueError("请检查项目标识和相对路径。")
+        ids.add(key)
     return index
 
 
 def initialize(args, root):
-    root.mkdir(parents=True, exist_ok=True)
     index = {"schemaVersion": 1, "title": text(args.title, 200), "projects": []}
     ids = set()
     if len(args.project) > 300:
@@ -71,8 +98,10 @@ def initialize(args, root):
         identifier(project_id)
         if project_id in ids or (path != "." and not relative(path)):
             raise ValueError("项目标识重复或给出的项目路径无效。")
+        require_existing(root.parent, path, folder=True)
         ids.add(project_id)
         index["projects"].append({"id": project_id, "title": text(title, 200), "path": path})
+    root.mkdir(parents=True, exist_ok=True)
     target = root / "workbench.json"
     try:
         publish(target, index)
@@ -86,6 +115,16 @@ def record(args, root):
     index = read_index(root / "workbench.json")
     if args.project and args.project not in {project["id"] for project in index.get("projects", [])}:
         raise ValueError("事件所引用的项目尚未登记。")
+    args.status = ALIASES.get(args.status, args.status)
+    if args.project:
+        entry = next(p for p in index["projects"] if p["id"] == args.project)
+        require_existing(root.parent, entry["path"], folder=True)
+    args.evidence = list(args.evidence or [])
+    for file in args.evidence_file or []:
+        args.evidence.append("file:" + file)
+    for item in args.evidence:
+        if item.startswith("file:") and not require_existing(root, item[5:]).stat().st_size:
+            raise ValueError("证据文件为空。")
     if args.status in {"verified", "completed"} and not args.evidence:
         raise ValueError("验证或完成状态需要附上实际证据。")
     event = {
@@ -98,11 +137,9 @@ def record(args, root):
     if args.next:
         event["next"] = text(args.next, 4000)
     if args.document:
-        parts = args.document.split("/")
-        permitted = args.document.lower() == "readme.md" or parts[0] in SECTIONS
-        if (not relative(args.document) or not args.document.lower().endswith(".md") or
-                not permitted or any(part.startswith(".") for part in parts)):
-            raise ValueError("请使用管理目录内的 Markdown 文档相对路径。")
+        if not args.document.lower().endswith(".md"):
+            raise ValueError("请引用管理目录内的 Markdown 文档。")
+        require_existing(root, args.document)
         event["document"] = args.document
     if args.evidence:
         if len(args.evidence) > 20:
@@ -119,6 +156,8 @@ def record(args, root):
         if target.is_symlink():
             raise ValueError("事件不能通过符号链接读取。") from None
         existing = json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(existing, dict):
+            raise ValueError("已有记录格式无效。")
         event["at"] = existing.get("at")
         if existing != event:
             raise ValueError(f"事件标识已使用，且内容不同：{args.event_id}") from None
@@ -138,16 +177,20 @@ def main():
     add.add_argument("--title", required=True)
     add.add_argument("--agent", required=True)
     add.add_argument("--status", required=True,
-                     choices=("running", "blocked", "review", "verified", "completed", "interrupted"))
+                     choices=STATES + tuple(ALIASES))
     add.add_argument("--summary", required=True)
     add.add_argument("--event-id", type=identifier)
     add.add_argument("--project", type=identifier)
     add.add_argument("--next")
+    add.add_argument("--evidence-file", action="append", help="Existing, non-empty file relative to the management directory")
     add.add_argument("--document")
     add.add_argument("--evidence", action="append")
     args = parser.parse_args()
     try:
-        (initialize if args.command == "init" else record)(args, args.directory.expanduser().resolve())
+        root = args.directory.expanduser()
+        if root.is_symlink():
+            raise ValueError("管理目录不能为符号链接。")
+        (initialize if args.command == "init" else record)(args, root.resolve())
     except (argparse.ArgumentTypeError, OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

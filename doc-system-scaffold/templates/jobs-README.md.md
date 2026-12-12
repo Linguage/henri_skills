@@ -1,25 +1,10 @@
-# docs/jobs — 在制任务文档区
+# 在制任务
 
-本目录存放当前仍在推进的任务文档和专题路线。
+沿用项目既有任务编号。外部跟踪系统已管理的任务只保留链接。根据项目节奏约定并行数量。
 
-## 使用规则
+| 编号 | 范围与非目标 | 状态 | 最近变化 | 下一步 | 验收条件及证据 |
+| --- | --- | --- | --- | --- | --- |
 
-1. 新任务先建在 `docs/jobs/`。
-2. `docs/jobs/` 中除本 `README.md` 外，建议最多只保留 3 份在制任务文档；若已达到上限，先合并、结案或归档旧文档，再新增。
-3. 每份 active job 建议显式维护：`状态 / 最近更新 / 本次完成 / 下一步 / 非目标`。
-4. 明显会形成新路线、新专题或新实验线的 active job，从 Day 1 开始维护最小可归档声明：`lifecycle / entrypoint / outputs / summary / smoke / freeze rule`。
-5. 任务完成后，将文档移动到 `docs/legacy/` 归档。
+新任务使用 running、blocked、interrupted、review、verified、completed。遇到阻塞或中断，留下可恢复的操作位置。核验和结案都应有依据。
 
-## 推荐进度模板
-
-- `状态`: doing / blocked / done
-- `最近更新`: YYYY-MM-DD
-- `本次完成`: ...
-- `下一步`: ...
-- `非目标`: ...
-- `lifecycle`: active patch / reference extension / experimental attempt
-- `entrypoint`: ...
-- `outputs`: ...
-- `summary`: ...
-- `smoke`: ...
-- `freeze rule`: ...
+对于独立实验或执行流程，记录用途、运行入口、产物和摘要位置、最小复查方法、保留与冻结条件。结案时核对引用，保留历史编号和结果入口。

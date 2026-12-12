@@ -33,7 +33,7 @@ henri_skills/                              ← 源仓库（本仓库）
 |-------|------|------|
 | [academic-latex-pdf](academic-latex-pdf/) | henri | 将学术 Markdown 排版为可复现的 LaTeX / PDF |
 | [ai-tools-management](ai-tools-management/) | henri | 扫描、清理、备份和卸载 macOS 上的 AI 开发工具 |
-| [doc-system-scaffold](doc-system-scaffold/) | henri | 搭建项目文档骨架，登记 DSH 工作台与任务进度 |
+| [doc-system-scaffold](doc-system-scaffold/) | henri | 审查单项目与多仓库文档，补齐缺项，维护任务和归档，可选接入 DSH |
 | [henri-writing-style](henri-writing-style/) | henri | 按条款整理口述、审查中文，保留作者原表述 |
 | [organize-downloads](organize-downloads/) | henri | 整理下载目录：分类、书库对账、OCR、清单与迁移 |
 | [organize-documents](organize-documents/) | henri | 规范化整理 Documents/文档 库：命名、来源归属、粗主题归类 |

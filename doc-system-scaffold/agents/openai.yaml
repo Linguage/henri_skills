@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目文档管理"
+  short_description: "审查、建立和维护单项目或多仓库文档，跟踪任务、依据和归档"
+  default_prompt: "请用 $doc-system-scaffold 审查当前项目，标出已有文档、缺口和建议，先保持只读。"
