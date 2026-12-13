@@ -8,7 +8,11 @@ Downloads 收件区与 Documents 本地暂存库的完整目录结构，含分�
 
 ## 完整目录树
 
-The generic template does not override the user conventions in SKILL.md. Henri's document projects use `/Users/henripogatrain/Documents/文档项目/`, organized by purposes such as 文献调研 and 经典研读. Personal archives use the independent sibling root `/Users/henripogatrain/Documents/个人档案/`. Do not nest personal archives inside `文档项目/个人档案/` or keep completed content in `Downloads/项目/` or `Downloads/个人档案/`.
+The generic template does not override the user conventions in SKILL.md. Henri's `Documents/` uses three sibling roots with clear functional boundaries:
+- `/Users/henripogatrain/Documents/文档项目/`: multi-file projects (≥3 related files) organized into 5 domains: `铁路与博士科研/`、`文献调研/`、`经典研读/`、`求职与公考/`、`个人创作与事务/` (no single-file empty shell directories; lightweight single-article translations go into `经典研读/单篇译读/`).
+- `/Users/henripogatrain/Documents/个人档案/`: independent sibling root including `身份证/`、`学籍与证明/`、`求职材料/` (personal resumes/photos/forms kept separate from `求职与公考/`), `我的视觉识别系统/` (kept untouched), and `工具备份/`.
+- `/Users/henripogatrain/Documents/文档/`: single-file materials and paired exports across `参考阅读/`、`技术资料/`、`课程与演示/`、`数字特刊与图卡/`、and `个人整理/`.
+Do not nest personal archives inside `文档项目/个人档案/` or keep completed content in `Downloads/项目/` or `Downloads/个人档案/`.
 
 ```
 Downloads/

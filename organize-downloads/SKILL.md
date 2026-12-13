@@ -4,7 +4,7 @@ description: 整理 Downloads 或类似收件目录，区分论文、图书、�
 metadata:
   author: Henri
   created: 2026-05-14
-  last_updated: 2026-07-26
+  last_updated: 2026-12-13
 ---
 
 > **Single source of truth**: This skill is maintained in the `henri_skills` repository. Edit the repository files, not the symlinked copies used by agent clients.
@@ -15,22 +15,34 @@ metadata:
 
 用户明确指定的目录角色与路径优先于本技能默认值。特别是用户说“tmp”时，必须先解析并复述其绝对路径；已知用户指 `Downloads/tmp` 时，禁止改用 `/tmp`、`/private/tmp` 或其他系统临时目录作为整理库。系统临时目录只能保存可随时删除的计划、OCR 图像和中间产物，不能承载最终整理内容。
 
-## 当前用户约定：文档项目与个人档案的归位
+## 当前用户约定：Documents 功能分区与归位规范
 
-Henri uses two independent roots: document projects belong in `/Users/henripogatrain/Documents/文档项目/`, while personal archives belong in `/Users/henripogatrain/Documents/个人档案/`. These are sibling libraries under Documents; do not place personal archives in `Documents/文档项目/个人档案/`. This replaces the earlier completed-content destinations in `Downloads/项目/` and `Downloads/个人档案/`. Other users' explicit paths take precedence. Existing destinations for books, standalone original papers, and other content remain unchanged; software repositories are not document projects merely because their parent is named 项目.
+Henri 在 `/Users/henripogatrain/Documents/` 下维护三个职责互斥的并行根目录，禁止混放或把个人档案嵌套进 `文档项目/个人档案/`；早期 `Downloads/项目/` 与 `Downloads/个人档案/` 已废止：
+
+1. **`Documents/个人档案/`**（强隐私、个人身份/资质、与个人直接绑定的重要资产与数据备份）：
+   - 独立保留现有分类：`身份证/`、`学籍与证明/`、`求职材料/`（简历、证件照、报名表等与个人求职直接相关的材料，独立于公开备考库）、`我的视觉识别系统/`（个人重要视觉资产，**保持不动**）、`工具备份/`。
+   - 禁止放入公开备考资料库或泛读文章。
+2. **`Documents/文档/`**（单文件或“HTML+PNG 成对导出”的轻量读物、手册、讲义、特刊图卡与零散个人笔记）：
+   - `参考阅读/`、`技术资料/`、`课程与演示/`
+   - `数字特刊与图卡/`（高频产出的 HTML 数字特刊、文章卡片及配套 PNG 信息图卡/剪报）
+   - `个人整理/`（零散个人笔记、AI 问答/对话导出、自制 PPT/Keynote、邮件导出、脚本；不含高频 HTML/PNG 特刊与图卡）
+   - 不放多阶段、多文件协作的完整专题项目。
+3. **`Documents/文档项目/`**（真正的多文件专题项目：原则上 ≥3 个实质关联文件，或含正文 + 素材 + 数据/附件才独立建目录；单篇译文或单张图卡不再硬建单文件空壳目录），废除旧 `01/02/03` 编号兜底结构，统一为 5 大业务域：
 
 | 内容与用途 | Target relative to `/Users/henripogatrain/Documents/` |
 |---|---|
-| 专题文献综述、领域调研及其文献库、证据素材和稿件，例如半导体制造视觉方法、轨道交通产业调研 | `文档项目/文献调研/{专题项目}/` |
-| 围绕具体经典专著或论文的精读、译注、对照文本、研读笔记及配套资料 | `文档项目/经典研读/{作品或研读项目}/` |
-| 身份、求职、财务、私人服务记录与聊天备份等个人档案 | `个人档案/{已有类别}/`；没有合适类别时先提出目录方案 |
-| 学位论文、答辩、审查及正式配套材料 | 优先复用 `文档项目/01-论文与答辩/` 下现有的论文正稿、答辩与审查、论文附件等对应目录 |
+| 博士学位论文、答辩、数据仿真、铁路工程专题研究、汇报及铁路/轨交文献综述 | `文档项目/铁路与博士科研/`（下设 `论文与答辩/`、`数据与仿真/`、`专题研究/`、`文献综述/`、`汇报材料/` 及试验/项目专题目录） |
+| 跨领域/非铁路专题文献综述及其文献库、证据素材和稿件，例如半导体制造视觉方法、世界模型与自动驾驶 | `文档项目/文献调研/{专题项目}/` |
+| 多文件经典专著或论文精读、译注、对照文本与配套资料 | `文档项目/经典研读/{作品或研读项目}/`；少量单篇译读集中放入 `文档项目/经典研读/单篇译读/`，不再各建单文件目录 |
+| 非隐私的求职备考题库、面试资料与公考知识库（与 `个人档案/求职材料/` 中的个人简历/报名表分开） | `文档项目/求职与公考/`（下设 `求职准备/`、`考公突击/`） |
+| 网站设计素材、技术学习笔记、AI 工具管理、学习与自我管理、读书计划、写作素材及家庭事务等 | `文档项目/个人创作与事务/{对应子目录}/` |
+| 身份、学籍、求职个人材料、个人视觉识别系统、财务与工具账号备份 | `个人档案/{已有类别}/`；没有合适类别时先提出目录方案 |
 
-文档项目直接归入“文献调研”“经典研读”等用途子目录，不另套一层 `项目/`。按项目的实际目的判断类别，不把所有译文或名人文章都当作“经典研读”；其他文档项目先检查并复用现有 `02-数据与文献/`、`03-其他材料/` 等合适分类，仍无合适类别时提出建议并等待确认。敏感个人档案与公开文献调研、经典研读资料分开存放。
+文档项目直接归入上述 5 大业务域子目录，不另套一层 `项目/`，也不在 `Documents/` 根目录长期堆放散落 PDF/HTML。按项目的实际目的判断类别，不把所有译文或名人文章都当作“经典研读”；敏感个人档案与公开文献调研、经典研读资料分开存放。
 
-Reuse existing categories in the independent personal-archive root; do not recreate `文档项目/个人档案/`. Preserve versions, internal links, and attachments when migrating personal archives. Keep original subdirectories or merge into existing categories according to the user-confirmed batch plan, without overwriting same-name files.
+Reuse existing categories in the independent personal-archive root; do not recreate `文档项目/个人档案/` and do not alter `个人档案/我的视觉识别系统/`. Preserve versions, internal links, and attachments when migrating personal archives. Keep original subdirectories or merge into existing categories according to the user-confirmed batch plan, without overwriting same-name files.
 
-These conventions specify destinations, not permission to migrate existing directories, create missing categories, or rearrange Documents. List source paths, targets, and new directories and obtain confirmation for the relevant batch. A request to update the skill alone does not authorize moving files.
+These conventions specify destinations, not permission to migrate existing directories, create missing categories, or rearrange Documents. Existing destinations for books and standalone original papers in `Downloads/` remain unchanged unless specified; software repositories are not document projects merely because their parent is named 项目. List source paths, targets, and new directories and obtain confirmation for the relevant batch. A request to update the skill alone does not authorize moving files.
 
 ## 目录角色与存储边界（执行前必查）
 
@@ -55,6 +67,13 @@ These conventions specify destinations, not permission to migrate existing direc
 9. 优先复用目标根目录中已有的宽分类。当前目录没有合适类别时，先列出拟新增目录及理由并等待确认；不得自行创建过细专题或多层目录。
 10. 用户可为不同类型指定不同目标根目录，例如图书进入 `Downloads/书籍`，论文和其它文档进入 `Downloads/tmp`。按用户给出的逐类型路径执行，不强制统一到 Documents。
 11. 整理日志默认放入用户指定暂存根目录下的隐藏 `.log/`；创建 `.log/` 也需要用户明确同意或已有约定。
+
+### 当前用户约定：周期性归档到 OneDrive 与分类对齐
+
+- **周期性归档到 OneDrive 规则**：每次整理 `Downloads/` 时，对普通 `Downloads/论文/` 与 `Downloads/书籍/` 中的资料，凡**下载早于 1 个月**（以文件创建时间 `birthtime` 为准）或**整理入库早于 2 周**（以实际整理移动日志/`ctime` 为准，而非 `inventory.json` 中登记的下载日期），且在 OneDrive 无冲突的条目，均列入本轮 OneDrive 归档候选。
+- **明确排除范围**：`Downloads/图片/`、`Downloads/视频/` 及各类专门项目目录（如 `Fabulous 研读资料/`、`OpenCV 教材译稿/`，以及 `Downloads/论文/` 内嵌的综述/专题项目目录）不纳入上述周期性 OneDrive 归档范畴，需按各自独立归类或项目流程处理。
+- **`Downloads/书籍/` 分类面向 OneDrive 对齐**：`Downloads/书籍/` 一级分类与 `OneDrive-个人/书籍/` 保持一致：`数学与物理/`、`工程技术应用/`、`思想与人文/`、`AI工程与实践/`、`计算机科学与软件工程/`、`金融与商业/`、`铁路与交通工程/`，以及 `人物/{人名}/`、`丛书/{丛书名}/`、`大文件/{学科}/`（扫描版大书）。`Downloads/论文/` 普通学科目录与 `OneDrive-个人/论文/` 保持一致。
+- **离线判断与安全迁移**：OneDrive 客户端未启动时，仅通过本地 FileProvider 目录元数据缓存判断目录布局与文件名/大小，不读取云端占位文件正文；归档始终先复制到 OneDrive 本地目录并逐文件校验 SHA-256，本地原件按用户授权移入 `Downloads/待删除/` 独立批次子目录，并提醒用户在 OneDrive 客户端上传完成前切勿清空该待删除批次。
 
 ## Backup completion, cleanup, and local-only indexes
 
